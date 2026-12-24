@@ -1,0 +1,16 @@
+groups:
+  - name: cobrancas
+    rules:
+      - alert: FalhaEmCobrancas
+        expr: |
+          (
+            sum(rate(cobrancas_processadas_total{resultado="falha"}[2m]))
+            /
+            clamp_min(sum(rate(cobrancas_processadas_total[2m])), 1e-9)
+          ) > 0.05
+        for: 30s
+        labels:
+          severity: critical
+        annotations:
+          summary: "Taxa de falha em cobranças acima de 5% (error budget burn rate > 5x)"
+          description: "A proporção de cobranças com resultado=falha ultrapassou o limiar derivado do SLO de 99%."

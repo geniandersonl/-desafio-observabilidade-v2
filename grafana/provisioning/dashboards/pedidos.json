@@ -1,0 +1,67 @@
+{
+  "id": null,
+  "uid": "pedidos-observabilidade",
+  "title": "Pedidos",
+  "timezone": "browser",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "5s",
+  "panels": [
+    {
+      "id": 1,
+      "type": "timeseries",
+      "title": "Taxa de Falha em Cobranças (%)",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 0 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [
+        {
+          "expr": "(sum(rate(cobrancas_processadas_total{resultado="falha"}[2m])) / clamp_min(sum(rate(cobrancas_processadas_total[2m])), 1e-9)) * 100",
+          "legendFormat": "Falha (%)"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "type": "timeseries",
+      "title": "Latência HTTP p95 (s)",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 0 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [
+        {
+          "expr": "histogram_quantile(0.95, sum(rate(http_request_duration_seconds_bucket[2m])) by (le, route))",
+          "legendFormat": "p95 {{route}}"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "type": "timeseries",
+      "title": "Pedidos Criados vs Confirmados (por min)",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 8 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [
+        {
+          "expr": "sum(rate(pedidos_criados_total[1m])) * 60",
+          "legendFormat": "Criados/min"
+        },
+        {
+          "expr": "sum(rate(pedidos_confirmados_total[1m])) * 60",
+          "legendFormat": "Confirmados/min"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "type": "timeseries",
+      "title": "Cobranças por Resultado",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 8 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [
+        {
+          "expr": "sum by (resultado) (rate(cobrancas_processadas_total[1m])) * 60",
+          "legendFormat": "{{resultado}}/min"
+        }
+      ]
+    }
+  ]
+}
